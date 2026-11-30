@@ -1908,11 +1908,11 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
             <span class="logo-thumb" id="logo-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
             <span class="logo-text">
               <span class="logo-main" id="logo-main">Choose your logo file</span>
-              <span class="logo-sub" id="logo-sub">PNG, SVG, EPS, AI or PDF &middot; up to 10 MB &middot; high resolution, with a transparent background if you have one</span>
+              <span class="logo-sub" id="logo-sub">PNG, JPG, WebP or SVG &middot; up to 10 MB &middot; high resolution, with a transparent background if you have one</span>
             </span>
           </label>
           <input type="file" id="f-logo" class="logo-input" aria-labelledby="logo-label" required
-                 accept=".png,.svg,.eps,.ai,.pdf,image/png,image/svg+xml,application/pdf,application/postscript,application/illustrator">
+                 accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml">
           <p class="logo-msg" id="logo-msg" role="status"></p>
         </div>
       </div>
@@ -2279,8 +2279,9 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
   // a logo can be far bigger than browser storage allows, so Save my progress and
   // a restore leave it out and the sponsor attaches it again.
   var LOGO_MAX = 10 * 1024 * 1024;
-  var LOGO_TYPES = {png:"image/png", svg:"image/svg+xml", eps:"application/postscript",
-                    ai:"application/postscript", pdf:"application/pdf"};
+  /* only logos the website and the MyMISMO app can show (Jonna, November 30, 2026: AmeriHome's EPS
+     couldn't go on the website) */
+  var LOGO_TYPES = {png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", svg:"image/svg+xml"};
   var logo = null;          // {name, ext, type, size, data}
   var logoPreview = null;   // object URL for the thumbnail
   function fmtBytes(n){
@@ -2298,14 +2299,14 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
     f.classList.toggle("has-file", !!logo);
     if(!logo){
       document.getElementById("logo-main").textContent = "Choose your logo file";
-      document.getElementById("logo-sub").innerHTML = "PNG, SVG, EPS, AI or PDF &middot; up to 10 MB &middot; high resolution, with a transparent background if you have one";
+      document.getElementById("logo-sub").innerHTML = "PNG, JPG, WebP or SVG &middot; up to 10 MB &middot; high resolution, with a transparent background if you have one";
       thumb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>';
       return;
     }
     document.getElementById("logo-main").textContent = logo.name;
     document.getElementById("logo-sub").textContent = fmtBytes(logo.size) + " \u00b7 attached \u2014 click to choose a different file";
     thumb.innerHTML = "";
-    if(logoPreview && (logo.ext === "png" || logo.ext === "svg")){
+    if(logoPreview){
       var im = document.createElement("img"); im.src = logoPreview; im.alt = "";
       im.onerror = function(){ thumb.innerHTML = '<span class="ext">' + logo.ext + '</span>'; };
       thumb.appendChild(im);
@@ -2323,7 +2324,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
     if(!file) return;
     var ext = (String(file.name).split(".").pop() || "").toLowerCase();
     if(!LOGO_TYPES[ext]){
-      logoSay("That file type can\u2019t be used. Please choose a PNG, SVG, EPS, AI or PDF file.", true);
+      logoSay("That file type can\u2019t be used. Please choose a PNG, JPG, WebP or SVG file (the website can\u2019t show EPS, AI or PDF logos).", true);
       return;
     }
     if(file.size > LOGO_MAX){
