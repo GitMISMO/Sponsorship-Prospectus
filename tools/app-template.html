@@ -429,9 +429,9 @@ body:not(.no-bar) #practice-bar{bottom:calc(var(--bar-h) + 14px + env(safe-area-
     <h2 class="h-sec">Your Logo</h2>
     <p class="lead">For the signs, screens and website. High resolution, with a transparent background if you have one.</p>
     <label class="card logo-pick" id="logo-pick">
-      <input type="file" id="f-logo" accept=".png,.svg,.eps,.ai,.pdf,image/png,image/svg+xml,application/pdf,application/postscript" aria-label="Choose your logo file">
+      <input type="file" id="f-logo" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Choose your logo file">
       <div class="lp-thumb" id="lp-thumb"><svg><use href="#i-up"/></svg></div>
-      <div><div class="lp-main" id="lp-main">Choose Your Logo File</div><div class="lp-sub" id="lp-sub">PNG, SVG, EPS, AI or PDF &middot; up to 10 MB</div></div>
+      <div><div class="lp-main" id="lp-main">Choose Your Logo File</div><div class="lp-sub" id="lp-sub">PNG, JPG, WebP or SVG &middot; up to 10 MB</div></div>
     </label>
     <p class="lp-msg" id="lp-msg" hidden></p>
   </section>
@@ -513,7 +513,8 @@ body:not(.no-bar) #practice-bar{bottom:calc(var(--bar-h) + 14px + env(safe-area-
   var PROGRAM_SEASONS = {winter:["Winter"], spring:["Spring"], fall:["Fall"], series:SEASONS, springfall:["Spring","Fall"]};
   var PROGRAM_LIST = {series:"Summit Series", winter:"Winter Summit", spring:"Spring Summit", fall:"Fall Summit", springfall:"Summit Series"};
   var LOGO_MAX = 10 * 1024 * 1024;
-  var LOGO_TYPES = {png:"image/png", svg:"image/svg+xml", eps:"application/postscript", ai:"application/postscript", pdf:"application/pdf"};
+  /* only logos the website and the app can show (Jonna, November 30, 2026) */
+  var LOGO_TYPES = {png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", svg:"image/svg+xml"};
   var STEP_NAMES = {start:"Choose a Summit", level:"Choose Your Level", opp:"Choose Your Opportunity", details:"Your Details", sign:"Review and Sign"};
   var PAGE_OPENED = Date.now();
   var PRACTICE = /[?&]practice(\b|=|&|$)/.test(location.search);
@@ -712,16 +713,16 @@ body:not(.no-bar) #practice-bar{bottom:calc(var(--bar-h) + 14px + env(safe-area-
   function paintLogo(){
     var pick = $("logo-pick"), th = $("lp-thumb");
     pick.classList.toggle("has", !!logo);
-    if(!logo){ $("lp-main").textContent = "Choose Your Logo File"; $("lp-sub").innerHTML = "PNG, SVG, EPS, AI or PDF &middot; up to 10 MB"; th.innerHTML = '<svg><use href="#i-up"/></svg>'; return; }
+    if(!logo){ $("lp-main").textContent = "Choose Your Logo File"; $("lp-sub").innerHTML = "PNG, JPG, WebP or SVG &middot; up to 10 MB"; th.innerHTML = '<svg><use href="#i-up"/></svg>'; return; }
     $("lp-main").textContent = logo.name;
     $("lp-sub").textContent = fmtBytes(logo.size) + " · attached · tap to change";
-    if(logoUrl && (logo.ext === "png" || logo.ext === "svg")) th.innerHTML = '<img alt="" src="' + logoUrl + '">';
+    if(logoUrl) th.innerHTML = '<img alt="" src="' + logoUrl + '">';
     else th.innerHTML = '<span class="ext">' + esc(logo.ext) + '</span>';
   }
   $("f-logo").addEventListener("change", function(e){
     var file = e.target.files && e.target.files[0]; if(!file) return;
     var ext = (String(file.name).split(".").pop() || "").toLowerCase();
-    if(!LOGO_TYPES[ext]) return logoSay("That file type can’t be used. Please choose a PNG, SVG, EPS, AI or PDF file.");
+    if(!LOGO_TYPES[ext]) return logoSay("That file type can’t be used. Please choose a PNG, JPG, WebP or SVG file (the website can’t show EPS, AI or PDF logos).");
     if(file.size > LOGO_MAX) return logoSay("That file is " + fmtBytes(file.size) + ". The limit is 10 MB, so please choose a smaller version.");
     if(!file.size) return logoSay("That file is empty. Please choose another.");
     var r = new FileReader();
