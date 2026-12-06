@@ -27,7 +27,8 @@ checks fail when a page differs from what the script makes.
 - `contracts/`: every version of the Sponsor Contract wording, never changed once sponsors
   have agreed to it.
 
-Then run `python3 tools/build.py` and publish what it writes.
+Then run `python3 tools/build.py` and commit what it writes to main: that is publishing (see Going
+Live below).
 
 **A new prospectus** (one summit, or a package of summits at a discount): add a page to
 `tools/prospectuses.json`, and for a package add it to `packages` in `catalog.json`. Run the
@@ -86,8 +87,30 @@ drawers, so there is nothing for Back to close first. `tools/back-check.js` chec
 Add `?practice` to any prospectus address to try it on made-up data. Nothing is sent to the
 flows; the application shows up in the practice portal (resources.mismo.org/sponsorship/?practice).
 
+## Page Safety List
+
+Every page (and the app) has a page safety list, a Content-Security-Policy `<meta>` straight after
+`<meta charset>` in `tools/template.html` and `tools/app-template.html` (CN-230, December 6, 2026). It says the
+only places a page may load code, styles, fonts and pictures from (this site, Google Fonts, resources.mismo.org)
+and the only places it may send data to (this site and the Sponsorship Intake and Availability flows), so an
+injected script can't run code from elsewhere or send an application anywhere else. **If you add an outside
+address** (a new flow, font, picture or script), add it to the list in both templates or the browser will block
+it; `tools/csp-check.js` fails if the list is missing, isn't first in `<head>`, lets the page reach anywhere,
+doesn't name a flow the page sends to, or blocks anything the page uses.
+
 ## Checks
 
 The checks live in the `sponsorship` repo (`tests/checks.js`). GitHub runs them after every
 change here, then this repo's `tools/back-check.js` (the Back button: `node tools/back-check.js
+<sponsorship repo folder>`) and `tools/csp-check.js` (the page safety list: `node tools/csp-check.js
 <sponsorship repo folder>`); a red X on a change means one failed.
+
+## Going Live
+
+resources.mismo.org/Sponsorship-Prospectus/ is published only by the Checks and Publish workflow
+(`.github/workflows/checks.yml`, CN-230): every push to main runs all the checks above first and puts the pages
+live only if every one passes. If a check fails nothing is published and the live pages stay as they were until
+a change passes. (GitHub Pages' source is GitHub Actions, so a push alone can't publish.) A commit whose message
+says `[skip ci]` runs nothing and so isn't published; to publish one, push a later commit without it or start
+the workflow by hand: `gh workflow run checks.yml -R GitMISMO/Sponsorship-Prospectus`. Pushes to other branches
+run the checks only.

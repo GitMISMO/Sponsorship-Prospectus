@@ -1,16 +1,24 @@
-# Runs the Sponsorship Portal's tests/checks.js, then this repo's tools/back-check.js (the Back button), after every change to a prospectus (and every Monday, so the
-# checks notice if something has gone stale). A red X on a commit means a check failed; GitHub
-# emails whoever made the change. The checks use made-up practice data only.
-name: Checks
+# Checks every change to a prospectus, and publishes resources.mismo.org/Sponsorship-Prospectus/ only when every
+# check passes (CN-230, December 6, 2026; like the Assessor Portal). Pages' source is GitHub Actions: a change that
+# fails a check is not published, and the live pages stay as they were until a change passes.
+# The checks: the Sponsorship Portal's tests/checks.js, this repo's tools/back-check.js (the Back button) and
+# tools/csp-check.js (the page safety list). They also run every Monday, so they notice if something has gone stale
+# (a Monday run republishes main as it is). A red X on a commit means a check failed; GitHub emails whoever made the
+# change. The checks use made-up practice data only.
+name: Checks and Publish
 on:
   push:
   workflow_dispatch:
   schedule:
     - cron: "47 13 * * 1"
+
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,9 +35,49 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Run the checks
+      - name: Run the checks (they include: every page is exactly what tools/build.py makes)
         working-directory: sponsorship/tests
         run: node checks.js ../../Sponsorship-Prospectus
       - name: Check the Back button (CN-033)
         if: ${{ !cancelled() }}
         run: node Sponsorship-Prospectus/tools/back-check.js sponsorship
+      - name: Check the page safety list (CN-230)
+        if: ${{ !cancelled() }}
+        run: node Sponsorship-Prospectus/tools/csp-check.js sponsorship
+
+  # Publish only after every check above passed, and only from main. Packaging and publishing are two separate jobs,
+  # as in GitHub's own Pages workflow (the Assessor Portal found publishing in the packaging job sometimes found no
+  # package); a re-run of a failed publish re-runs only the publish.
+  package:
+    needs: checks
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Package the pages exactly as they are in the repository
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4

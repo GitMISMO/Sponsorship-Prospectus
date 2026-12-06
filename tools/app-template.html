@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- the page safety list (Content-Security-Policy, CN-230): the only places this page may load code, styles, fonts and pictures from, and the only places it may send data to (this site and the Sponsorship Intake and Availability flows). tools/csp-check.js fails if it goes missing or blocks something the page uses. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://resources.mismo.org; connect-src 'self' https://default867e5d11bde4499fb45e61572f9f33.7c.environment.api.powerplatform.com; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- BUILT PAGE: made by tools/build_app.py from tools/app-template.html and the built prospectuses.
      Change tools/app-template.html (layout) or tools/template.html (tiers, prices, wording), never this file. -->
 <!-- ?practice runs this page on test data; without it this does nothing (see /sponsorship/practice.js) -->
@@ -9,7 +11,6 @@
 <!-- the browser's and the phone's Back button: each step is a Back step (the shared copy; see /assets/back.js) -->
 <script src="/assets/back.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://resources.mismo.org; connect-src 'self' https://*.environment.api.powerplatform.com; form-action 'none'; base-uri 'none'">
 <title>Sponsor a MISMO Summit</title>
 <meta name="description" content="Sponsor a 2027 MISMO Summit: levels, prices, live availability and the application, made for your phone.">
 <meta name="theme-color" content="#0d314c">
