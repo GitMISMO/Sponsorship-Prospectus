@@ -35,7 +35,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Run the checks (they include: every page is exactly what tools/build.py makes)
+      - name: Run the checks (they include that every page is exactly what tools/build.py makes)
         working-directory: sponsorship/tests
         run: node checks.js ../../Sponsorship-Prospectus
       - name: Check the Back button (CN-033)
@@ -48,9 +48,30 @@ jobs:
   # Publish only after every check above passed, and only from main. Packaging and publishing are two separate jobs,
   # as in GitHub's own Pages workflow (the Assessor Portal found publishing in the packaging job sometimes found no
   # package); a re-run of a failed publish re-runs only the publish.
-  package:
+  # Publishing needs GitHub Pages' source set to "GitHub Actions" (Settings, Pages). While it is still "Deploy from a
+  # branch", GitHub publishes every push to main by itself and these publish jobs are skipped (with a note) rather
+  # than failing.
+  pages-source:
     needs: checks
     if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      type: ${{ steps.src.outputs.type }}
+    steps:
+      - id: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api repos/${{ github.repository }}/pages --jq .build_type || echo unknown)
+          echo "type=$t" >> "$GITHUB_OUTPUT"
+          [ "$t" = workflow ] || echo "::warning::GitHub Pages' source is '$t', not GitHub Actions: GitHub still publishes every push to main itself, so this workflow doesn't publish. Set Settings > Pages > Source to GitHub Actions (CN-230)."
+
+  package:
+    needs: pages-source
+    if: ${{ needs.pages-source.outputs.type == 'workflow' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -110,7 +110,10 @@ change here, then this repo's `tools/back-check.js` (the Back button: `node tool
 resources.mismo.org/Sponsorship-Prospectus/ is published only by the Checks and Publish workflow
 (`.github/workflows/checks.yml`, CN-230): every push to main runs all the checks above first and puts the pages
 live only if every one passes. If a check fails nothing is published and the live pages stay as they were until
-a change passes. (GitHub Pages' source is GitHub Actions, so a push alone can't publish.) A commit whose message
+a change passes. (This needs GitHub Pages' source set to GitHub Actions, so a push alone can't publish. Until someone with admin
+rights to the repository's Pages settings makes that change (Settings, Pages, Source: GitHub Actions), GitHub
+still publishes every push to main itself, and the workflow says so with a warning and skips its publish jobs:
+run the checks before you push.) A commit whose message
 says `[skip ci]` runs nothing and so isn't published; to publish one, push a later commit without it or start
 the workflow by hand: `gh workflow run checks.yml -R GitMISMO/Sponsorship-Prospectus`. Pushes to other branches
 run the checks only.
