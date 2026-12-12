@@ -103,6 +103,8 @@ doesn't name a flow the page sends to, or blocks anything the page uses.
 The checks live in the `sponsorship` repo (`tests/checks.js`). GitHub runs them after every
 change here, then this repo's `tools/back-check.js` (the Back button: `node tools/back-check.js
 <sponsorship repo folder>`) and `tools/csp-check.js` (the page safety list: `node tools/csp-check.js
+<sponsorship repo folder>`) and `tools/a11y-check.js` (an axe-core scan of every prospectus and the app, at desktop
+and phone width, for WCAG 2.1 A and AA problems: labels, contrast, keyboard use; `node tools/a11y-check.js
 <sponsorship repo folder>`); a red X on a change means one failed.
 
 ## Going Live

@@ -33,12 +33,12 @@
     --navy:#0d314c;
     --navy-deep:#082337;
     --sky:#74bfeb;
-    --sky-deep:#3f96c9;
+    --sky-deep:#26729f;
     --paper:#ffffff;
     --backdrop:#dde3e7;
     --ink:#0d314c;
     --ink-soft:#4d6376;
-    --ink-faint:#8698a6;
+    --ink-faint:#5b6e7c;
     --line:#d7dde1;
     --line-soft:#e7ebed;
     --diamond:#74bfeb;
@@ -47,7 +47,8 @@
     --silver:#838d93;
     --bronze:#9c6b43;
     --sold:#b23b3b;
-    --available:#2f8a5b;
+    --available:#22784a;
+    --t-diamond:#1f6f9c; --t-platinum:#5f6b72; --t-gold:#7f6420; --t-silver:#5f696f; --t-bronze:#855a36;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
@@ -63,6 +64,7 @@
       --ink:#e7eef3;
       --ink-soft:#a8bac6;
       --ink-faint:#71838f;
+      --sky-deep:#3f96c9; --available:#2f8a5b; --t-diamond:#74bfeb; --t-platinum:#9aa6ad; --t-gold:#b8923b; --t-silver:#838d93; --t-bronze:#9c6b43;
       --line:#213540;
       --line-soft:#182a34;
     }
@@ -80,6 +82,7 @@
       --ink:#e7eef3;
       --ink-soft:#a8bac6;
       --ink-faint:#71838f;
+      --sky-deep:#3f96c9; --available:#2f8a5b; --t-diamond:#74bfeb; --t-platinum:#9aa6ad; --t-gold:#b8923b; --t-silver:#838d93; --t-bronze:#9c6b43;
       --line:#213540;
       --line-soft:#182a34;
   }
@@ -447,7 +450,7 @@
   .info-strip .is-val{font-size:14.5px; font-weight:500;}
 
   /* ---------------- workgroup map ---------------- */
-  .wg-map{margin-top:24px; --s1:#0d314c; --s2:#14456a; --s3:#1d5a88; --s4:#2f7fae; --s5:#3f96c9;}
+  .wg-map{margin-top:24px; --s1:#0d314c; --s2:#14456a; --s3:#1d5a88; --s4:#2a74a2; --s5:#26729f;}
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) .wg-map{--s1:#1d5a88; --s2:#25699c; --s3:#2f7fae; --s4:#3887be; --s5:#4a9fd4;}
   }
@@ -493,12 +496,12 @@
   :root[data-theme="dark"] .wg-rail.data .rail-title{color:var(--ink);}
   .wg-rail.tech .rail-title{color:#fff;}
   .wg-rail .rail-title small{display:block; font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:9px;
-    letter-spacing:0.07em; text-transform:uppercase; opacity:0.65; margin-top:3px;}
+    letter-spacing:0.07em; text-transform:uppercase; opacity:0.85; margin-top:3px;}
   .wg-chips{display:flex; flex-wrap:wrap; gap:6px;}
   .wg-chips span{font-size:11.5px; border-radius:999px; padding:4px 11px;}
   .wg-rail.data .wg-chips span{color:var(--ink); background:var(--paper); border:1px solid rgba(13,49,76,0.14);}
   .wg-rail.tech .wg-chips span{color:#eaf3f9; background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.22);}
-  .wg-chips span em{font-style:normal; opacity:0.6; font-size:10.5px;}
+  .wg-chips span em{font-style:normal; opacity:0.8; font-size:10.5px;}
 
   /* ---------------- testimonials ---------------- */
   .quote-stack{margin-top:28px; display:flex; flex-direction:column; gap:0;}
@@ -641,7 +644,7 @@
     background:rgba(0,0,0,0.02); padding:12px 20px; margin:0 -20px 22px; border-radius:4px;
   }
   .tier-header .t-name{font-family:'Archivo', sans-serif; font-weight:700; font-size:19px;}
-  .tier-header .t-price{font-family:'IBM Plex Mono',monospace; font-size:16px; color:var(--accent); white-space:nowrap;}
+  .tier-header .t-price{font-family:'IBM Plex Mono',monospace; font-size:16px; color:var(--accent-text,var(--accent)); white-space:nowrap;}
   .tier-body-full{display:grid; grid-template-columns:1fr 1fr; gap:0; align-items:stretch;}
   @media (max-width:762px){ .tier-body-full{grid-template-columns:1fr;} }
   .benefits-col{padding-right:28px;}
@@ -668,11 +671,11 @@
   .opp-table tr.unlimited td:last-child{color:var(--sky-deep);}
   .opp-table tr:last-child td{border-bottom:none;}
   .exclusive-note{margin-top:10px; font-size:12.5px; color:var(--ink-soft); font-style:italic;}
-  .tier-row.diamond{--accent:var(--diamond);}
-  .tier-row.platinum{--accent:var(--platinum);}
-  .tier-row.gold{--accent:var(--gold);}
-  .tier-row.silver{--accent:var(--silver);}
-  .tier-row.bronze{--accent:var(--bronze);}
+  .tier-row.diamond{--accent:var(--diamond); --accent-text:var(--t-diamond);}
+  .tier-row.platinum{--accent:var(--platinum); --accent-text:var(--t-platinum);}
+  .tier-row.gold{--accent:var(--gold); --accent-text:var(--t-gold);}
+  .tier-row.silver{--accent:var(--silver); --accent-text:var(--t-silver);}
+  .tier-row.bronze{--accent:var(--bronze); --accent-text:var(--t-bronze);}
 
   /* ---------------- availability table ---------------- */
   .snap-table{width:100%; border-collapse:collapse; margin-top:16px;}
@@ -703,7 +706,7 @@
   .form-block.is-next{background:rgba(116,191,235,0.07); box-shadow:0 0 0 1px rgba(63,150,201,0.35);
     border-radius:8px; padding:16px 18px; margin-left:-18px; margin-right:-18px;}
   .step-flag{display:none; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.08em;
-    text-transform:uppercase; color:#fff; background:var(--sky-deep); border-radius:3px; padding:3px 7px; margin-left:10px;
+    text-transform:uppercase; color:#fff; background:#26729f; border-radius:3px; padding:3px 7px; margin-left:10px;
     vertical-align:2px;}
   .form-block.is-next .step-flag{display:inline-block; animation:stepPulse 1.6s ease-in-out infinite;}
   .form-block.is-done .form-label h3::after{content:'\2713'; color:var(--available); font-size:14px; margin-left:8px;}
@@ -3163,6 +3166,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
     }catch(e){}
   })();
 })();
+(function(){ var c = document.querySelector(".contract-box"); if (c) { c.setAttribute("tabindex", "0"); c.setAttribute("role", "region"); c.setAttribute("aria-label", "Sponsor Contract"); } })();   /* keyboard access to the scrolling contract (pros-a11y) */
 </script>
 </body>
 </html>

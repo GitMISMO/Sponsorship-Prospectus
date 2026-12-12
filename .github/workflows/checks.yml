@@ -2,7 +2,7 @@
 # check passes (CN-230, December 6, 2026; like the Assessor Portal). Pages' source is GitHub Actions: a change that
 # fails a check is not published, and the live pages stay as they were until a change passes.
 # The checks: the Sponsorship Portal's tests/checks.js, this repo's tools/back-check.js (the Back button) and
-# tools/csp-check.js (the page safety list). They also run every Monday, so they notice if something has gone stale
+# tools/csp-check.js (the page safety list) and tools/a11y-check.js (axe-core accessibility scan). They also run every Monday, so they notice if something has gone stale
 # (a Monday run republishes main as it is). A red X on a commit means a check failed; GitHub emails whoever made the
 # change. The checks use made-up practice data only.
 name: Checks and Publish
@@ -44,6 +44,9 @@ jobs:
       - name: Check the page safety list (CN-230)
         if: ${{ !cancelled() }}
         run: node Sponsorship-Prospectus/tools/csp-check.js sponsorship
+      - name: Scan every page for accessibility problems (pros-a11y)
+        if: ${{ !cancelled() }}
+        run: node Sponsorship-Prospectus/tools/a11y-check.js sponsorship
 
   # Publish only after every check above passed, and only from main. Packaging and publishing are two separate jobs,
   # as in GitHub's own Pages workflow (the Assessor Portal found publishing in the packaging job sometimes found no
