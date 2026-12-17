@@ -98,6 +98,14 @@ address** (a new flow, font, picture or script), add it to the list in both temp
 it; `tools/csp-check.js` fails if the list is missing, isn't first in `<head>`, lets the page reach anywhere,
 doesn't name a flow the page sends to, or blocks anything the page uses.
 
+## Page errors (CN-496, pros-errs)
+
+Every prospectus and the app report each kind of error on a person's screen once per page load to the save relay's
+`POST /sponsorship/errors` (no personal data: emails and long numbers are blanked; nothing from a `?practice` copy;
+ignored while the relay answers NOT_FOUND). The relay keeps them in sponsorship-data `health/errors.json` (14 days)
+once the sponsorship project has `"pageErrors": true` in GitMISMO.github.io `_internal/projects.json`. The script is
+at the top of both templates, and the relay's address is in the page safety list's connect-src.
+
 ## Checks
 
 The checks live in the `sponsorship` repo (`tests/checks.js`). GitHub runs them after every

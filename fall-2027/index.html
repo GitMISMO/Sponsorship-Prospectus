@@ -3,9 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <!-- the page safety list (Content-Security-Policy, CN-230): the only places this page may load code, styles, fonts and pictures from, and the only places it may send data to (this site and the Sponsorship Intake and Availability flows). tools/csp-check.js fails if it goes missing or blocks something the page uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://resources.mismo.org; connect-src 'self' https://default867e5d11bde4499fb45e61572f9f33.7c.environment.api.powerplatform.com; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://resources.mismo.org; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws https://default867e5d11bde4499fb45e61572f9f33.7c.environment.api.powerplatform.com; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- ?practice runs this page on test data; without it this does nothing (see /sponsorship/practice.js) -->
 <script src="/sponsorship/practice.js"></script>
+<script>
+/* Page errors from people's screens (CN-496, pros-errs): one report per kind per page load to the save relay's /sponsorship/errors.
+   No personal data (emails and long numbers blanked); ignored while the relay answers NOT_FOUND; never from a ?practice copy. */
+(function () {
+  var sent = {}, off = /[?&]practice/.test(location.search);
+  function clean(v, n) { return String(v == null ? '' : v).replace(/[^\s@]+@[^\s@]+/g, '').replace(/\d{6,}/g, '#').slice(0, n); }
+  function report(msg, src, line, col) {
+    if (off) return;
+    try {
+      msg = clean(msg, 300); src = clean(src, 200);
+      var key = msg + '|' + src + '|' + line;
+      if (!msg || sent[key]) return; sent[key] = 1;
+      fetch('https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws/sponsorship/errors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ page: clean(location.pathname, 120), msg: msg, src: src, line: +line || 0, col: +col || 0, ver: '20261217' }) })
+        .then(function (r) { if (r.status === 404) off = true; }, function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { report(e.message, e.filename, e.lineno, e.colno); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; report(r && r.message ? r.message : r, '', 0, 0); });
+})();
+</script>
 <!-- the browser's Back button: each page you jump to is a Back step (the shared copy; see /assets/back.js, CN-033) -->
 <script src="/assets/back.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
